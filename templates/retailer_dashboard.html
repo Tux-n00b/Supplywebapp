@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-light">
+                    <i class="bi bi-graph-up me-2"></i>Inventory Summary
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <i class="bi bi-grid-3x3 me-2 text-primary"></i>
+                    Total Products: <strong>{{ inventory|length }}</strong>
+                </p>
+                <p class="mb-2">
+                    <i class="bi bi-exclamation-triangle me-2 text-warning"></i>
+                    Low Stock Items: <strong>{{ low_stock|length }}</strong>
+                </p>
+                <p class="mb-0">
+                    <i class="bi bi-trophy me-2 text-success"></i>
+                    Best Seller: 
+                    <strong>
+                        {% if best_selling and best_selling[0] %}
+                            {{ best_selling[0].product.name }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                </p>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-light">
+                    <i class="bi bi-building me-2"></i>Manufacturers
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if manufacturers %}
+                    {% for manufacturer in manufacturers %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 border border-secondary rounded">
+                            <span class="text-light">{{ manufacturer.username }}</span>
+                            <button class="btn btn-sm btn-outline-primary" 
+                                    onclick="openMessageWindow({{ manufacturer.id }})">
+                                <i class="bi bi-chat me-1"></i>Message
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">No manufacturers available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">
+                <i class="bi bi-speedometer2 me-2"></i>Retailer Dashboard
+            </h2>
+            <span class="badge bg-primary fs-6">
+                <i class="bi bi-shop me-1"></i>{{ current_user.username }}
+            </span>
+        </div>
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0 text-light">
+                    <i class="bi bi-clipboard-data me-2"></i>Inventory Management
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if inventory %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th><i class="bi bi-box me-1"></i>Product</th>
+                                    <th><i class="bi bi-tags me-1"></i>Category</th>
+                                    <th><i class="bi bi-currency-dollar me-1"></i>Price</th>
+                                    <th><i class="bi bi-box-seam me-1"></i>Stock</th>
+                                    <th><i class="bi bi-graph-up me-1"></i>Sales</th>
+                                    <th><i class="bi bi-info-circle me-1"></i>Status</th>
+                                    <th><i class="bi bi-gear me-1"></i>Actions</th>
+                                </tr>
+                                
+                            </thead>
+                            <tbody>
+                                {% for item in inventory %}
+                                <tr>
+                                    <td class="fw-semibold">{{ item.product.name }}</td>
+                                    <td><span class="badge bg-secondary">{{ item.product.category }}</span></td>
+                                    <td class="text-success">${{ item.product.price }}</td>
+                                    <td>
+                                        {% if item.retailer_product.stock <= item.retailer_product.low_stock_threshold %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-exclamation-triangle me-1"></i>{{ item.retailer_product.stock }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle me-1"></i>{{ item.retailer_product.stock }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            <i class="bi bi-cart-check me-1"></i>{{ item.retailer_product.sales_count }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if item.retailer_product.stock == 0 %}
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle me-1"></i>Out of Stock
+                                            </span>
+                                        {% elif item.retailer_product.stock <= item.retailer_product.low_stock_threshold %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-exclamation-triangle me-1"></i>Low Stock
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle me-1"></i>In Stock
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" 
+                                                onclick="requestRestock({{ item.product.id }})">
+                                            <i class="bi bi-arrow-repeat me-1"></i>Restock
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox display-4 text-muted mb-3"></i>
+                        <h5 class="text-muted">No Inventory Items</h5>
+                        <p class="text-muted">Add products to your inventory to get started.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-dark">
+                        <h5 class="mb-0 text-light">
+                            <i class="bi bi-trophy me-2"></i>Best Selling Products
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if best_selling %}
+                            {% for item in best_selling %}
+                                <div class="d-flex justify-content-between align-items-center mb-3 p-3 border border-secondary rounded">
+                                    <div>
+                                        <strong class="text-light">{{ item.product.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="bi bi-cart-check me-1"></i>Sales: {{ item.retailer_product.sales_count }}
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-box-seam me-1"></i>{{ item.retailer_product.stock }}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="bi bi-graph-down text-muted display-6 mb-2"></i>
+                                <p class="text-muted mb-0">No sales data yet</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-dark">
+                        <h5 class="mb-0 text-light">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Low Stock Alerts
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if low_stock %}
+                            {% for item in low_stock %}
+                                <div class="alert alert-warning border-0 mb-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <strong class="text-dark">{{ item.product.name }}</strong>
+                                            <br>
+                                            <small class="text-dark">
+                                                Current: {{ item.retailer_product.stock }} | 
+                                                Threshold: {{ item.retailer_product.low_stock_threshold }}
+                                            </small>
+                                        </div>
+                                        <button class="btn btn-sm btn-primary" 
+                                                onclick="requestRestock({{ item.product.id }})">
+                                            <i class="bi bi-arrow-repeat me-1"></i>Restock
+                                        </button>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="bi bi-check-circle text-success display-6 mb-2"></i>
+                                <p class="text-muted mb-0">No low stock items</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openMessageWindow(manufacturerId) {
+    window.open(`/retailer/messages/${manufacturerId}`, 'messages', 'width=600,height=400');
+}
+
+function requestRestock(productId) {
+    fetch(`/retailer/restock/${productId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'quantity=50'
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              alert('✅ Restock request sent successfully!');
+          } else {
+              alert('❌ Error: ' + data.error);
+          }
+      })
+      .catch(error => {
+          alert('❌ Network error: ' + error);
+      });
+}
+</script>
+
+<style>
+.table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

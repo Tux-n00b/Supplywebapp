@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">Register for SupplyLink</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Role</label>
+                        <select class="form-select" id="role" name="role" onchange="toggleCategory()" required>
+                            <option value="">Select Role</option>
+                            <option value="manufacturer">Manufacturer</option>
+                            <option value="retailer">Retailer</option>
+                            <option value="user">End User</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="categoryField" style="display: none;">
+                        <label for="category" class="form-label">Product Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="electronics">Electronics</option>
+                            <option value="furniture">Furniture</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="food">Food & Beverages</option>
+                            <option value="sports">Sports Equipment</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleCategory() {
+    const role = document.getElementById('role').value;
+    const categoryField = document.getElementById('categoryField');
+    if (role === 'manufacturer' || role === 'retailer') {
+        categoryField.style.display = 'block';
+    } else {
+        categoryField.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

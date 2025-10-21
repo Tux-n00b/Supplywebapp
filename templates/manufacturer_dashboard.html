@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <p>Products: {{ products|length if products else 0 }}</p>
+                <p>Retailers: {{ retailers|length if retailers else 0 }}</p>
+                <p>Low Stock Alerts: {{ low_stock_alerts|length if low_stock_alerts else 0 }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <h2>Manufacturer Dashboard</h2>
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Low Stock Alerts</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if low_stock_alerts %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Retailer</th>
+                                            <th>Current Stock</th>
+                                            <th>Threshold</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for alert in low_stock_alerts %}
+                                        <tr>
+                                            <td>{{ alert.product }}</td>
+                                            <td>{{ alert.retailer }}</td>
+                                            <td>
+                                                <span class="badge bg-warning">{{ alert.stock }}</span>
+                                            </td>
+                                            <td>{{ alert.threshold }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-primary" 
+                                                        onclick="openMessageWindow({{ alert.retailer_id }})">
+                                                    Message
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No low stock alerts</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Your Products</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if products %}
+                            {% for product in products %}
+                                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                                    <div>
+                                        <strong>{{ product.name }}</strong><br>
+                                        <small class="text-muted">${{ product.price }}</small>
+                                    </div>
+                                    <span class="badge bg-secondary">{{ product.category }}</span>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No products yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Linked Retailers</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if retailers %}
+                            {% for retailer in retailers %}
+                                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                                    <span>{{ retailer.username }}</span>
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="openMessageWindow({{ retailer.id }})">
+                                        Message
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No retailers in your category</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Add this section to the manufacturer dashboard, after the existing cards -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-light">
+                    <i class="bi bi-box-seam me-2"></i>Product Management
+                </h5>
+                <a href="{{ url_for('manufacturer.add_product') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i>Add New Product
+                </a>
+            </div>
+            <div class="card-body">
+                {% if products %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                <tr>
+                                    <td class="fw-semibold">{{ product.name }}</td>
+                                    <td><span class="badge bg-secondary">{{ product.category }}</span></td>
+                                    <td class="text-success">${{ product.price }}</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>Available
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('manufacturer.update_availability', product_id=product.id) }}" class="d-inline">
+                                            <button type="submit" name="available" value="false" class="btn btn-warning btn-sm">
+                                                <i class="bi bi-x-circle me-1"></i>Mark Unavailable
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox display-4 text-muted mb-3"></i>
+                        <h5 class="text-muted">No Products Yet</h5>
+                        <p class="text-muted">Start by adding your first product to the catalog.</p>
+                        <a href="{{ url_for('manufacturer.add_product') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>Add First Product
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function openMessageWindow(retailerId) {
+    window.open(`/manufacturer/messages/${retailerId}`, 'messages', 'width=600,height=400');
+}
+</script>
+{% endblock %}

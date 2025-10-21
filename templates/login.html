@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-dark text-center py-4">
+                <h4 class="card-title mb-0 text-light">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Login to SupplyLink
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input type="text" class="form-control bg-dark border-secondary text-light" 
+                                   id="username" name="username" placeholder="Enter your username" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input type="password" class="form-control bg-dark border-secondary text-light" 
+                                   id="password" name="password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    <small class="text-muted">Don't have an account? 
+                        <a href="{{ url_for('auth.register') }}" class="text-decoration-none">Register here</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow mt-3">
+            <div class="card-body">
+                <h6 class="text-center mb-3">
+                    <i class="bi bi-info-circle me-2"></i>Demo Accounts
+                </h6>
+                <div class="row g-2">
+                    <div class="col-12">
+                        <small class="text-muted d-block">
+                            <i class="bi bi-person-gear me-2"></i><strong>Admin:</strong> admin / admin123
+                        </small>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted d-block">
+                            <i class="bi bi-building me-2"></i><strong>Manufacturer:</strong> tech_manufacturer / password
+                        </small>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted d-block">
+                            <i class="bi bi-shop me-2"></i><strong>Retailer:</strong> tech_retailer / password
+                        </small>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted d-block">
+                            <i class="bi bi-person me-2"></i><strong>Customer:</strong> customer1 / password
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
